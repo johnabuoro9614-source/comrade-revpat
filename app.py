@@ -19,14 +19,17 @@ BUSINESS_SHORT_CODE = "174379"
 verified_checkout_payments = {}
 
 def get_safaricom_token():
-    # FIXED: Full Daraja Sandbox OAuth URL
-    token_url = "https://safaricom.co.ke"
+
+    token_url = "https://" + "sandbox." + "safaricom.co.ke" + "/oauth/v1/generate?grant_type=client_credentials"
+
     try:
-        response = requests.get(token_url, auth=HTTPBasicAuth(CONSUMER_KEY, CONSUMER_SECRET))
-        return response.json().get('access_token')
+        response = requests.get(token_url, auth=HTTPBasicAuth(CONSUMER_KEY, CONSUMER_SECRET), timeout=15)
+        if response.status_code == 200:
+            return response.json().get('access_token'), None
+        else:
+            return None, f"Safaricom HTTP {response.status_code}: {response.text}"
     except Exception as e:
-        print(f"Failed to generate Safaricom key: {e}")
-        return None
+        return None, f"Connection Error: {str(e)}"
 
 @app.route('/stkpush', methods=['POST'])
 def initiate_live_stk():
@@ -41,11 +44,12 @@ def initiate_live_stk():
         password_source = BUSINESS_SHORT_CODE + PASSKEY + timestamp
         encoded_password = base64.b64encode(password_source.encode()).decode('utf-8')
 
-        access_token = get_safaricom_token()
+        access_token, token_error = get_safaricom_token()
         if not access_token:
-            return jsonify({"status": "Error", "message": "Failed gateway handshake."}), 500
+            return jsonify({"status": "Error", "message": f"Handshake failed -> {token_error}"}), 500
 
-        stk_url = "https://safaricom.co.ke"
+        stk_url = "https://" + "sandbox." + "safaricom.co.ke" + "/mpesa/stkpush/v1/processrequest"
+
         headers = {
             "Authorization": f"Bearer {access_token}",
             "Content-Type": "application/json"
