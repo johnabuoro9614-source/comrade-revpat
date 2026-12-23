@@ -1,0 +1,18 @@
+{
+  "name": "COMRADE REVPAT — Comrade Revision Partner",
+  "short_name": "Comrade Revpat",
+  "description": "Kisii University and Kenyan university past exam papers, CATs, and summarized revision short notes.",
+  "start_url": "/comrade-revpat/",
+  "scope": "/comrade-revpat/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+} 
